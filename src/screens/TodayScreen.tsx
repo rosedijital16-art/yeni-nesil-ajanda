@@ -4,14 +4,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useStore, uid } from '../store';
-import { colors, space, type } from '../theme';
-import { LargeTitle, SectionHeader, InputRow, ListRow, CheckCircle, EmptyState, Card, IconButton, haptic, IconName } from '../components/ui';
+import { colors, space, type, radius } from '../theme';
+import { LargeTitle, SectionHeader, InputRow, ListRow, CheckCircle, EmptyState, Card, IconButton, Tap, haptic, IconName } from '../components/ui';
+import RoomModal from '../components/RoomModal';
 import { todayKey, formatLong, formatShort, cycleInfo, formatTL } from '../utils';
 
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<any>();
   const { state, update } = useStore();
+  const [roomOpen, setRoomOpen] = useState(false);
   const t = todayKey();
   const [text, setText] = useState('');
   const tasks = useMemo(
@@ -51,7 +53,16 @@ export default function TodayScreen() {
 
   const header = (
     <View>
-      <LargeTitle eyebrow={formatLong(t)} title="Bugün" />
+      <LargeTitle
+        eyebrow={formatLong(t)}
+        title="Bugün"
+        right={
+          <Tap onPress={() => setRoomOpen(true)} accessibilityLabel="Ortak oda" style={styles.roomBtn}>
+            <Ionicons name="people" size={18} color={colors.accent} />
+            <Text style={styles.roomBtnText}>Ortak Oda</Text>
+          </Tap>
+        }
+      />
       <View style={styles.grid}>
         {tiles.map((x) => (
           <Card key={x.key} style={styles.tile} onPress={() => nav.navigate(x.tab)}>
@@ -90,6 +101,7 @@ export default function TodayScreen() {
           />
         )}
       />
+      <RoomModal visible={roomOpen} onClose={() => setRoomOpen(false)} />
     </View>
   );
 }
@@ -98,4 +110,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   tile: { flexBasis: '46%', flexGrow: 1 },
   tileIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  roomBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.accentTint, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 44, marginBottom: 4 },
+  roomBtnText: { fontSize: 15, fontWeight: '600', color: colors.accent },
 });
