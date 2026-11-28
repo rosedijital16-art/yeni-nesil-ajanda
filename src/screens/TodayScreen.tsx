@@ -9,10 +9,15 @@ import { LargeTitle, SectionHeader, InputRow, ListRow, CheckCircle, EmptyState, 
 import RoomModal from '../components/RoomModal';
 import { todayKey, formatLong, formatShort, cycleInfo, formatTL } from '../utils';
 
+function fmtTime(ts: number) {
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<any>();
-  const { state, update } = useStore();
+  const { state, update, room, syncing, lastSync } = useStore();
   const [roomOpen, setRoomOpen] = useState(false);
   const t = todayKey();
   const [text, setText] = useState('');
@@ -63,6 +68,22 @@ export default function TodayScreen() {
           </Tap>
         }
       />
+      <Tap onPress={() => setRoomOpen(true)} accessibilityLabel="Ortak oda ayarları" style={styles.roomBanner}>
+        <View style={styles.roomBannerLeft}>
+          <View style={[styles.roomBannerIcon, { backgroundColor: room ? colors.accentTint : colors.fill }]}>
+            <Ionicons name={room ? 'cloud-done' : 'people'} size={20} color={room ? colors.accent : colors.muted} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[type.bodyStrong, { color: colors.ink }]}>
+              {room ? `Ortak Oda: ${room}` : 'Ortak Oda (Cihazlar Arası Eşitleme)'}
+            </Text>
+            <Text style={[type.caption, { color: colors.muted, marginTop: 2 }]}>
+              {room ? (syncing ? 'Eşitleniyor…' : lastSync ? `Bağlı · Son eşitleme ${fmtTime(lastSync)}` : 'Buluta bağlı') : 'Eşinle ortak kullanmak için oda kodu gir veya yeni oluştur'}
+            </Text>
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+      </Tap>
       <View style={styles.grid}>
         {tiles.map((x) => (
           <Card key={x.key} style={styles.tile} onPress={() => nav.navigate(x.tab)}>
@@ -86,7 +107,7 @@ export default function TodayScreen() {
         keyExtractor={(x) => x.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: insets.top + space.sm + (Platform.OS === 'web' ? 48 : 0),
+          paddingTop: insets.top + space.sm + (Platform.OS === 'web' ? 44 : 0),
           paddingHorizontal: space.xl,
           paddingBottom: space.x4,
         }}
@@ -116,4 +137,17 @@ const styles = StyleSheet.create({
   tileIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   roomBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.accentTint, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 44, marginBottom: 4 },
   roomBtnText: { fontSize: 15, fontWeight: '600', color: colors.accent },
+  roomBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderRadius: radius.sm,
+    padding: space.md,
+    marginBottom: space.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  roomBannerLeft: { flexDirection: 'row', alignItems: 'center', gap: space.md, flex: 1 },
+  roomBannerIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });

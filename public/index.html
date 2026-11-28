@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- The `react-native-web` recommended style reset -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <!-- Netlify HUD / Badge and Drawer position overrides -->
+    <style id="netlify-overlay-override">
+      #nl-badge-frame,
+      #nl-hud-frame {
+        position: fixed !important;
+        bottom: auto !important;
+        top: 8px !important;
+        right: 8px !important;
+        z-index: 999999 !important;
+      }
+      body > div[data-netlify-site-id],
+      iframe[title="Netlify Drawer"] {
+        position: fixed !important;
+        bottom: auto !important;
+        top: 0 !important;
+        z-index: 999999 !important;
+      }
+    </style>
+    <script>
+      (function() {
+        function repositionNetlify() {
+          var badge = document.getElementById('nl-badge-frame') || document.getElementById('nl-hud-frame');
+          if (badge) {
+            badge.style.setProperty('position', 'fixed', 'important');
+            badge.style.setProperty('bottom', 'auto', 'important');
+            badge.style.setProperty('top', '8px', 'important');
+            badge.style.setProperty('right', '8px', 'important');
+            badge.style.setProperty('z-index', '999999', 'important');
+          }
+          var cdp = document.querySelector('body > div[data-netlify-site-id]');
+          if (cdp) {
+            cdp.style.setProperty('position', 'fixed', 'important');
+            cdp.style.setProperty('bottom', 'auto', 'important');
+            cdp.style.setProperty('top', '0px', 'important');
+            cdp.style.setProperty('z-index', '999999', 'important');
+          }
+          var drawer = document.querySelector('iframe[title="Netlify Drawer"]');
+          if (drawer) {
+            drawer.style.setProperty('bottom', 'auto', 'important');
+            drawer.style.setProperty('top', '0px', 'important');
+          }
+        }
+        if (typeof window !== 'undefined') {
+          window.addEventListener('DOMContentLoaded', repositionNetlify);
+          window.addEventListener('load', repositionNetlify);
+          var observer = new MutationObserver(repositionNetlify);
+          observer.observe(document.documentElement, { childList: true, subtree: true });
+          setInterval(repositionNetlify, 1000);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript> JavaScript'i etkinleştirmeniz gerekmektedir. </noscript>
+    <div id="root"></div>
+  </body>
+</html>
