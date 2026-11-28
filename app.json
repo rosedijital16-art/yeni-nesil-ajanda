@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Yeni Nesil Ajanda",
+    "slug": "yeni-nesil-ajanda",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F3EE",
+    "primaryColor": "#5B3CC4",
+    "plugins": [
+      "expo-status-bar",
+      "expo-font",
+      "expo-image"
+    ]
+  }
+}
