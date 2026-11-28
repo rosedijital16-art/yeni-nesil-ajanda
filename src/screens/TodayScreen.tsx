@@ -1,17 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useStore, uid } from '../store';
-import { colors, space, type } from '../theme';
-import { LargeTitle, SectionHeader, InputRow, ListRow, CheckCircle, EmptyState, Card, IconButton, haptic, IconName } from '../components/ui';
+import { colors, space, type, radius } from '../theme';
+import { LargeTitle, SectionHeader, InputRow, ListRow, CheckCircle, EmptyState, Card, IconButton, Tap, haptic, IconName } from '../components/ui';
+import RoomModal from '../components/RoomModal';
 import { todayKey, formatLong, formatShort, cycleInfo, formatTL } from '../utils';
+
+function fmtTime(ts: number) {
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<any>();
-  const { state, update } = useStore();
+  const { state, update, room, syncing, lastSync } = useStore();
+  const [roomOpen, setRoomOpen] = useState(false);
   const t = todayKey();
   const [text, setText] = useState('');
   const tasks = useMemo(
@@ -51,7 +58,32 @@ export default function TodayScreen() {
 
   const header = (
     <View>
-      <LargeTitle eyebrow={formatLong(t)} title="Bugün" />
+      <LargeTitle
+        eyebrow={formatLong(t)}
+        title="Bugün"
+        right={
+          <Tap onPress={() => setRoomOpen(true)} accessibilityLabel="Ortak oda" style={styles.roomBtn}>
+            <Ionicons name="people" size={18} color={colors.accent} />
+            <Text style={styles.roomBtnText}>Ortak Oda</Text>
+          </Tap>
+        }
+      />
+      <Tap onPress={() => setRoomOpen(true)} accessibilityLabel="Ortak oda ayarları" style={styles.roomBanner}>
+        <View style={styles.roomBannerLeft}>
+          <View style={[styles.roomBannerIcon, { backgroundColor: room ? colors.accentTint : colors.fill }]}>
+            <Ionicons name={room ? 'cloud-done' : 'people'} size={20} color={room ? colors.accent : colors.muted} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[type.bodyStrong, { color: colors.ink }]}>
+              {room ? `Ortak Oda: ${room}` : 'Ortak Oda (Cihazlar Arası Eşitleme)'}
+            </Text>
+            <Text style={[type.caption, { color: colors.muted, marginTop: 2 }]}>
+              {room ? (syncing ? 'Eşitleniyor…' : lastSync ? `Bağlı · Son eşitleme ${fmtTime(lastSync)}` : 'Buluta bağlı') : 'Eşinle ortak kullanmak için oda kodu gir veya yeni oluştur'}
+            </Text>
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+      </Tap>
       <View style={styles.grid}>
         {tiles.map((x) => (
           <Card key={x.key} style={styles.tile} onPress={() => nav.navigate(x.tab)}>
@@ -74,7 +106,11 @@ export default function TodayScreen() {
         data={tasks}
         keyExtractor={(x) => x.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.xl, paddingBottom: space.x4 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + space.sm + (Platform.OS === 'web' ? 44 : 0),
+          paddingHorizontal: space.xl,
+          paddingBottom: space.x4,
+        }}
         ListHeaderComponent={header}
         ListEmptyComponent={<EmptyState icon="checkbox-outline" title="Bugün için plan yok" text="Yukarıya bir görev yaz ve ekle tuşuna bas." />}
         renderItem={({ item, index }) => (
@@ -90,6 +126,7 @@ export default function TodayScreen() {
           />
         )}
       />
+      <RoomModal visible={roomOpen} onClose={() => setRoomOpen(false)} />
     </View>
   );
 }
@@ -98,4 +135,19 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   tile: { flexBasis: '46%', flexGrow: 1 },
   tileIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  roomBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.accentTint, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 44, marginBottom: 4 },
+  roomBtnText: { fontSize: 15, fontWeight: '600', color: colors.accent },
+  roomBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderRadius: radius.sm,
+    padding: space.md,
+    marginBottom: space.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  roomBannerLeft: { flexDirection: 'row', alignItems: 'center', gap: space.md, flex: 1 },
+  roomBannerIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });
