@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -85,7 +85,11 @@ export default function TodayScreen() {
         data={tasks}
         keyExtractor={(x) => x.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.xl, paddingBottom: space.x4 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + space.sm + (Platform.OS === 'web' ? 48 : 0),
+          paddingHorizontal: space.xl,
+          paddingBottom: space.x4,
+        }}
         ListHeaderComponent={header}
         ListEmptyComponent={<EmptyState icon="checkbox-outline" title="Bugün için plan yok" text="Yukarıya bir görev yaz ve ekle tuşuna bas." />}
         renderItem={({ item, index }) => (

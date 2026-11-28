@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -29,6 +30,15 @@ const icons: Record<string, [IconName, IconName]> = {
 };
 
 export default function App() {
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const doc = (globalThis as { document?: { head?: { appendChild: (el: unknown) => void }; createElement: (t: string) => { textContent: string } | null } }).document;
+    if (!doc?.head) return;
+    const style = doc.createElement('style');
+    if (!style) return;
+    style.textContent = '#nl-badge-frame,#nl-hud-frame{bottom:auto!important;top:0!important;}';
+    doc.head.appendChild(style);
+  }, []);
   return (
     <SafeAreaProvider>
       <StoreProvider>
